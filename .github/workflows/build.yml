@@ -25,7 +25,7 @@ jobs:
       - name: Configurar Git e baixar código-fonte (Exemplo LineageOS 18.1)
         run: |
           git config --global user.name "joaomigueldesousa486-del"
-          git config --global user.email "seu-email@exemplo.com"
+          git config --global user.email joaomigueldesousa486@gmail.com
           mkdir -p ~/android/lineage
           cd ~/android/lineage
           repo init -u https://github.com -b lineage-18.1 --git-lfs --depth=1

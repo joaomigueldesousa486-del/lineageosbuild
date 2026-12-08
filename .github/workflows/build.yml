@@ -43,6 +43,8 @@ jobs:
           git clone "$GH/TrebleDroid/treble_manifest.git" .repo/local_manifests -b android-15.0
           sed -i '/<remote.*name="github"/d' .repo/local_manifests/*.xml
           sed -i '/prebuilts\/vndk\/v29/d' .repo/local_manifests/*.xml
+          sed -i '/<remove-project/d' .repo/local_manifests/*.xml
+
 
           
           repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags

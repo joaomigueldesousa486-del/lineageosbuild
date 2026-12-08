@@ -26,20 +26,24 @@ jobs:
           sudo mkswap /swapfile
           sudo swapon /swapfile
 
-      - name: 3. Instalar dependências e ferramenta Repo
+      - name: 3. Instalar dependências do Android
         run: |
           sudo apt-get update
-          sudo apt-get install -y repo bc bison build-essential ccache curl flex g++-multilib gcc-multilib git gnupg gperf imagemagick lib32ncurses5-dev lib32readline-dev lib32z1-dev liblz4-tool libncurses5 libncurses5-dev libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush rsync schedtool squashfs-tools xsltproc zip zlib1g-dev python3
+          sudo apt-get install -y bc bison build-essential ccache curl flex g++-multilib gcc-multilib git git-lfs gnupg gperf imagemagick lib32ncurses5-dev lib32readline-dev lib32z1-dev liblz4-tool libncurses5 libncurses5-dev libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush rsync schedtool squashfs-tools xsltproc zip zlib1g-dev python3
 
-      - name: 4. Configurar Git e baixar código-fonte + TrebleDroid GSI
+      - name: 4. Configurar Git, Repo e baixar código-fonte + TrebleDroid GSI
         run: |
           git config --global user.name "joaomigueldesousa486-del"
           git config --global user.email "joaomigueldesousa486@gmail.com"
+          git lfs install
+          git clone https://googlesource.com ~/git-repo
+          sudo cp ~/git-repo/repo /usr/local/bin/repo
+          sudo chmod a+x /usr/local/bin/repo
           mkdir -p ~/android/lineage
           cd ~/android/lineage
-          repo init -u https://github.com -b lineage-22.1 --depth=1
+          /usr/local/bin/repo init -u https://github.com -b lineage-22.1 --git-lfs --depth=1
           git clone https://github.com .repo/local_manifests -b android-15.0
-          repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags --depth=1
+          /usr/local/bin/repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags --depth=1
 
       - name: 5. Compilar a GSI (ARM64 A/B)
         run: |
@@ -51,17 +55,18 @@ jobs:
           lunch treble_arm64_bgN-userdebug
           make systemimage -j$(nproc --all)
 
-      - name: 6. Compactar e salvar a GSI gerada
+      - name: 6. Compactar a GSI gerada
         run: |
           cd ~/android/lineage/out/target/product/tdgsi_arm64_ab
           xz -9 -T0 system.img
-        
-      - name: 7. Upload do arquivo final
+
+      - name: 7. Salvar arquivo final (Artifacts)
         uses: actions/upload-artifact@v4
         with:
           name: LineageOS-22.1-GSI-MotoG17
           path: ~/android/lineage/out/target/product/tdgsi_arm64_ab/system.img.xz
           if-no-files-found: error
+
 
 
 

@@ -1,4 +1,4 @@
-name: Build LineageOS GSI (Moto G17)
+name: Build LineageOS 14 GSI (Moto G17)
 
 on:
   workflow_dispatch:
@@ -19,10 +19,12 @@ jobs:
           docker-images: true
           swap-storage: true
 
-      - name: 2. Preparar disco /mnt e 8GB de Swap
+      - name: 2. Somar discos (/mnt + /home) e criar 8GB de Swap
         run: |
           sudo mkdir -p /mnt/android
           sudo chown -R $USER:$USER /mnt/android
+          mkdir -p ~/repo_cache
+          ln -s ~/repo_cache /mnt/android/.repo
           sudo fallocate -l 8G /swapfile
           sudo chmod 600 /swapfile
           sudo mkswap /swapfile
@@ -34,15 +36,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y repo bc bison build-essential ccache curl flex g++-multilib gcc-multilib git git-lfs gnupg gperf imagemagick lib32ncurses5-dev lib32readline-dev lib32z1-dev liblz4-tool libncurses5 libncurses5-dev libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush rsync schedtool squashfs-tools xsltproc zip zlib1g-dev python3
 
-      - name: 4. Baixar codigo-fonte e limpar cache .repo
+      - name: 4. Baixar Android 14 (LineageOS 21 + TrebleDroid)
         run: |
           git config --global user.name "joaomigueldesousa486-del"
           git config --global user.email "joaomigueldesousa486@gmail.com"
           git lfs install
           cd /mnt/android
           GH="https://github.com"
-          repo init -u "$GH/LineageOS/android.git" -b lineage-22.1 --depth=1
-          git clone "$GH/TrebleDroid/treble_manifest.git" .repo/local_manifests -b android-15.0
+          repo init -u "$GH/LineageOS/android.git" -b lineage-21.0 --depth=1
+          git clone "$GH/TrebleDroid/treble_manifest.git" .repo/local_manifests -b android-14.0
           sed -i '/<remote.*name="github"/d' .repo/local_manifests/*.xml
           python3 -c '
           import glob, xml.etree.ElementTree as ET
@@ -57,10 +59,10 @@ jobs:
           '
           sed -i '/<remove-project/d' .repo/local_manifests/*.xml
           repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
-          rm -rf .repo
+          rm -rf /mnt/android/.repo ~/repo_cache
           df -h
 
-      - name: 5. Compilar a GSI
+      - name: 5. Compilar a GSI (Android 14)
         run: |
           cd /mnt/android
           source build/envsetup.sh
@@ -75,9 +77,10 @@ jobs:
       - name: 7. Upload da ROM
         uses: actions/upload-artifact@v4
         with:
-          name: LineageOS-22.1-GSI-MotoG17
+          name: LineageOS-21-Android14-GSI-MotoG17
           path: /mnt/android/out/target/product/tdgsi_arm64_ab/system.img.xz
           if-no-files-found: error
+
 
 
 

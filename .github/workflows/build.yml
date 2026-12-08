@@ -41,7 +41,7 @@ jobs:
           GH="https://github.com"
           repo init -u "$GH/LineageOS/android.git" -b lineage-22.1 --depth=1
           git clone "$GH/TrebleDroid/treble_manifest.git" .repo/local_manifests -b android-15.0
-          sed -i '/<remote.*name="github"/d' .repo/local_manifests/*.xml.
+          sed -i '/<remote.*name="github"/d' .repo/local_manifests/*.xml
           sed -i '/prebuilts\/vndk\/v29/d' .repo/local_manifests/*.xml
 
           

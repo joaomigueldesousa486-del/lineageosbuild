@@ -40,8 +40,8 @@ jobs:
           cd ~/android/lineage
           GH="https://github.com"
           repo init -u "$GH/LineageOS/android.git" -b lineage-22.1 --depth=1
-          git clone "$GH/TrebleDroid/treble_manifest.git" .repo/local_manifests -b android-15.0
-                   git clone "$GH/TrebleDroid/treble_manifest.git" .repo/local_manifests -b android-15.0
+          /treble_manifest.git" .repo/local_manifests -b android-15.0
+          /treble_manifest.git" .repo/local_manifests -b android-15.0
           sed -i '/<remote.*name="github"/d' .repo/local_manifests/*.xml
           python3 -c '
           import glob, xml.etree.ElementTree as ET

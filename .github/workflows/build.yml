@@ -24,7 +24,7 @@ jobs:
           git config --global user.email "joaomigueldesousa486@gmail.com"
           mkdir -p ~/android/lineage
           cd ~/android/lineage
-          repo init -u https://github.com -b lineage-18.1 --git-lfs --depth=1
+          repo init -u https://github.com -b lineage-18.1 ----depth=1
           repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 
       - name: Compilar a ROM

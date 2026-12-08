@@ -1,4 +1,4 @@
-name: Build LineageOS 14 GSI (Moto G17)
+name: Build LineageOS 18.1 GSI (Android 11)
 
 on:
   workflow_dispatch:
@@ -36,15 +36,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y repo bc bison build-essential ccache curl flex g++-multilib gcc-multilib git git-lfs gnupg gperf imagemagick lib32ncurses5-dev lib32readline-dev lib32z1-dev liblz4-tool libncurses5 libncurses5-dev libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush rsync schedtool squashfs-tools xsltproc zip zlib1g-dev python3
 
-      - name: 4. Baixar Android 14 (LineageOS 21 + TrebleDroid)
+      - name: 4. Baixar Android 11 (LineageOS 18.1 + TrebleDroid)
         run: |
           git config --global user.name "joaomigueldesousa486-del"
           git config --global user.email "joaomigueldesousa486@gmail.com"
           git lfs install
           cd /mnt/android
           GH="https://github.com"
-          repo init -u "$GH/LineageOS/android.git" -b lineage-21.0 --depth=1
-          git clone "$GH/TrebleDroid/treble_manifest.git" .repo/local_manifests -b android-14.0
+          repo init -u "$GH/LineageOS/android.git" -b lineage-18.1 --depth=1
+          git clone "$GH/TrebleDroid/treble_manifest.git" .repo/local_manifests -b android-11.0
           sed -i '/<remote.*name="github"/d' .repo/local_manifests/*.xml
           python3 -c '
           import glob, xml.etree.ElementTree as ET
@@ -62,7 +62,7 @@ jobs:
           rm -rf /mnt/android/.repo ~/repo_cache
           df -h
 
-      - name: 5. Compilar a GSI (Android 14)
+      - name: 5. Compilar a GSI (Android 11)
         run: |
           cd /mnt/android
           source build/envsetup.sh
@@ -77,9 +77,10 @@ jobs:
       - name: 7. Upload da ROM
         uses: actions/upload-artifact@v4
         with:
-          name: LineageOS-21-Android14-GSI-MotoG17
+          name: LineageOS-18.1-Android11-GSI
           path: /mnt/android/out/target/product/tdgsi_arm64_ab/system.img.xz
           if-no-files-found: error
+
 
 
 

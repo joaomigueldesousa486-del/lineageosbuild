@@ -37,7 +37,7 @@ jobs:
           git config --global user.email "joaomigueldesousa486@gmail.com"
           mkdir -p ~/android/lineage
           cd ~/android/lineage
-          repo init -u https://github.com -b lineage-22.1 --git-lfs --depth=1
+          repo init -u https://github.com -b lineage-22.1 --depth=1
           git clone https://github.com .repo/local_manifests -b android-15.0
           repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags --depth=1
 

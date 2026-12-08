@@ -40,8 +40,7 @@ jobs:
           cd ~/android/lineage
           GH="https://github.com"
           repo init -u "$GH/LineageOS/android.git" -b lineage-22.1 --depth=1
-          /treble_manifest.git" .repo/local_manifests -b android-15.0
-          /treble_manifest.git" .repo/local_manifests -b android-15.0
+          git clone "$GH/TrebleDroid/treble_manifest.git" .repo/local_manifests -b android-15.0
           sed -i '/<remote.*name="github"/d' .repo/local_manifests/*.xml
           python3 -c '
           import glob, xml.etree.ElementTree as ET
@@ -55,11 +54,6 @@ jobs:
               except Exception: pass
           '
           sed -i '/<remove-project/d' .repo/local_manifests/*.xml
-          repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
- 
-
-
-          
           repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 
       - name: 5. Compilar a GSI

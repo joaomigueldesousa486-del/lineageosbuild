@@ -1,3 +1,4 @@
+
 name: Build LineageOS GSI (Moto G17)
 
 on:
@@ -26,7 +27,7 @@ jobs:
       - name: Configurar Git e baixar código-fonte + Treble GSI
         run: |
           mkdir -p ~/bin
-          curl https://googleapis.com > ~/bin/repo
+          curl -s "https://googlesource.com" | base64 -d > ~/bin/repo
           chmod a+x ~/bin/repo
           export PATH=~/bin:$PATH
           
@@ -36,8 +37,8 @@ jobs:
           mkdir -p ~/android/lineage
           cd ~/android/lineage
           
-          repo init -u https://github.com/LineageOS/android.git -b lineage-23.2 --git-lfs --depth=1
-          git clone https://github.com/MisterZtr/treble_manifest.git .repo/local_manifests -b lineage-23.2
+          repo init -u https://github.com -b lineage-23.2 --git-lfs --depth=1
+          git clone https://github.com .repo/local_manifests -b lineage-23.2
           git clone https://github.com
           
           repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags --depth=1
@@ -58,7 +59,6 @@ jobs:
         with:
           name: LineageOS-GSI-MotoG17
           path: ~/android/lineage/out/target/product/tdgsi_arm64_ab/system.img.xz
-
 
 
 

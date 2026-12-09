@@ -1,3 +1,4 @@
+
 name: Build LineageOS 18.1 GSI (Android 11)
 
 on:
@@ -48,7 +49,18 @@ jobs:
           sed -i '/<remote.*name="github"/d' .repo/local_manifests/*.xml
           sed -i '/<remove-project/d' .repo/local_manifests/*.xml
           sed -i 's/android-11.0.0_r48-phh/android-11.0/g' .repo/local_manifests/*.xml
-          python3 -c 'import os, glob, xml.etree.ElementTree as ET; paths = {p.get("path") for f in glob.glob(".repo/local_manifests/*.xml") for p in ET.parse(f).getroot().findall("project") if p.get("path")}; [ET.ElementTree(r).write(mf) for mf in glob.glob(".repo/manifests/**/*.xml", recursive=True) for r in [ET.parse(mf).getroot()] if any(r.remove(p) is None for p in list(r.findall("project")) if p.get("path") in paths)]'
+          python3 -c 'import glob, xml.etree.ElementTree as ET
+          paths = {p.get("path") for f in glob.glob(".repo/local_manifests/*.xml") for p in ET.parse(f).getroot().findall("project") if p.get("path")}
+          names = set()
+          for mf in glob.glob(".repo/manifests/**/*.xml", recursive=True) + glob.glob(".repo/manifests/*.xml"):
+              try:
+                  for p in ET.parse(mf).getroot().findall("project"):
+                      if p.get("path") in paths and p.get("name"):
+                          names.add(p.get("name"))
+              except Exception:
+                  pass
+          with open(".repo/local_manifests/00-remove.xml", "w") as out:
+              out.write("<manifest>\n" + "\n".join(f"  <remove-project name=\"{n}\" />" for n in sorted(names)) + "\n</manifest>\n")'
           repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
           git clone "$GH/TrebleDroid/device_phh_treble.git" -b android-11.0 device/phh/treble
           cd device/phh/treble && bash generate.sh lineage && cd /mnt/android
@@ -74,10 +86,6 @@ jobs:
           name: LineageOS-18.1-Android11-GSI
           path: /mnt/android/out/target/product/tdgsi_arm64_ab/system.img.xz
           if-no-files-found: error
-
-
-
-
 
 
 

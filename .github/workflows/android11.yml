@@ -68,7 +68,7 @@ jobs:
           with open(".repo/local_manifests/00-remove.xml", "w") as out:
               out.write("<manifest>\n" + "\n".join(f"  <remove-project name=\"{n}\" />" for n in sorted(names)) + "\n</manifest>\n")'
           repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
-        
+          rm -rf packages/apps/Seedvault external/exfatprogs
           cd device/phh/treble && bash generate.sh lineage && cd /mnt/android
           rm -rf /mnt/android/.repo ~/repo_cache
           df -h
@@ -92,3 +92,4 @@ jobs:
           name: LineageOS-18.1-Android11-GSI
           path: /mnt/android/out/target/product/tdgsi_arm64_ab/system.img.xz
           if-no-files-found: error
+

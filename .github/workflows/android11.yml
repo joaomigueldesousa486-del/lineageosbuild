@@ -68,7 +68,7 @@ jobs:
           with open(".repo/local_manifests/00-remove.xml", "w") as out:
               out.write("<manifest>\n" + "\n".join(f"  <remove-project name=\"{n}\" />" for n in sorted(names)) + "\n</manifest>\n")'
           repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
-          git clone "$GH/phhusson/device_phh_treble.git" -b android-11.0 device/phh/treble
+        
           cd device/phh/treble && bash generate.sh lineage && cd /mnt/android
           rm -rf /mnt/android/.repo ~/repo_cache
           df -h

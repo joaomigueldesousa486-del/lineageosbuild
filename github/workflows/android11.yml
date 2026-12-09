@@ -1,0 +1,94 @@
+name: Build LineageOS 18.1 GSI (Android 11)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: 1. Liberar espaco em disco
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: true
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          swap-storage: true
+
+      - name: 2. Somar discos (/mnt + /home) e criar 8GB de Swap
+        run: |
+          sudo mkdir -p /mnt/android
+          sudo chown -R $USER:$USER /mnt/android
+          mkdir -p ~/repo_cache
+          ln -s ~/repo_cache /mnt/android/.repo
+          sudo fallocate -l 8G /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          df -h
+
+      - name: 3. Instalar dependencias
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y repo bc bison build-essential ccache curl flex g++-multilib gcc-multilib git git-lfs gnupg gperf imagemagick lib32ncurses5-dev lib32readline-dev lib32z1-dev liblz4-tool libncurses5 libncurses5-dev libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush rsync schedtool squashfs-tools xsltproc zip zlib1g-dev python3
+
+      - name: 4. Baixar Android 11 (LineageOS 18.1 + TrebleDroid)
+        run: |
+          git config --global user.name "joaomigueldesousa486-del"
+          git config --global user.email "joaomigueldesousa486@gmail.com"
+          git lfs install
+          cd /mnt/android
+          GH="https://github.com"
+          repo init -u "$GH/LineageOS/android.git" -b lineage-18.1 --depth=1
+          git clone "$GH/TrebleDroid/treble_manifest.git" .repo/local_manifests -b android-11.0
+          sed -i '/<remote.*name="github"/d' .repo/local_manifests/*.xml
+          sed -i '/<remove-project/d' .repo/local_manifests/*.xml
+          sed -i "s|TrebleDroid/|phhusson/|g" .repo/local_manifests/*.xml
+          SEPOL_BRANCH=$(git ls-remote --heads "$GH/phhusson/platform_system_sepolicy.git" | awk -F'/' '{print $NF}' | grep 'android-11' | sort -V | tail -n 1)
+          echo "Branch encontrado: ${SEPOL_BRANCH:-NENHUM}"
+          if [ -n "$SEPOL_BRANCH" ]; then
+            sed -i "/platform_system_sepolicy/s/android-11.0.0_r48-phh/$SEPOL_BRANCH/g" .repo/local_manifests/*.xml
+          else
+            sed -i "/platform_system_sepolicy/d" .repo/local_manifests/*.xml
+          fi
+          python3 -c 'import glob, xml.etree.ElementTree as ET
+          paths = {p.get("path") for f in glob.glob(".repo/local_manifests/*.xml") for p in ET.parse(f).getroot().findall("project") if p.get("path")}
+          names = set()
+          for mf in glob.glob(".repo/manifests/**/*.xml", recursive=True) + glob.glob(".repo/manifests/*.xml"):
+              try:
+                  for p in ET.parse(mf).getroot().findall("project"):
+                      if p.get("path") in paths and p.get("name"):
+                          names.add(p.get("name"))
+              except Exception:
+                  pass
+          with open(".repo/local_manifests/00-remove.xml", "w") as out:
+              out.write("<manifest>\n" + "\n".join(f"  <remove-project name=\"{n}\" />" for n in sorted(names)) + "\n</manifest>\n")'
+          repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
+          git clone "$GH/phhusson/device_phh_treble.git" -b android-11.0 device/phh/treble
+          cd device/phh/treble && bash generate.sh lineage && cd /mnt/android
+          rm -rf /mnt/android/.repo ~/repo_cache
+          df -h
+
+      - name: 5. Compilar a GSI (Android 11)
+        run: |
+          cd /mnt/android
+          export WITHOUT_CHECK_API=true
+          source build/envsetup.sh
+          lunch treble_arm64_bgN-userdebug
+          make systemimage -j$(nproc --all)
+
+      - name: 6. Compactar GSI
+        run: |
+          cd /mnt/android/out/target/product/tdgsi_arm64_ab
+          xz -9 -T0 system.img
+
+      - name: 7. Upload da ROM
+        uses: actions/upload-artifact@v4
+        with:
+          name: LineageOS-18.1-Android11-GSI
+          path: /mnt/android/out/target/product/tdgsi_arm64_ab/system.img.xz
+          if-no-files-found: error

@@ -69,6 +69,7 @@ jobs:
               out.write("<manifest>\n" + "\n".join(f"  <remove-project name=\"{n}\" />" for n in sorted(names)) + "\n</manifest>\n")'
           repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
           rm -rf packages/apps/Seedvault external/exfatprogs
+          python3 -c 'p="packages/modules/vndk/apex/Android.bp"; s=open(p).read(); open(p,"w").write(s.replace("\"29\",", "", 1))'
           cd device/phh/treble && bash generate.sh lineage && cd /mnt/android
           rm -rf /mnt/android/.repo ~/repo_cache
           df -h

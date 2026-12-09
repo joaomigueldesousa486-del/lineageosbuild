@@ -47,7 +47,10 @@ jobs:
           git clone "$GH/TrebleDroid/treble_manifest.git" .repo/local_manifests -b android-11.0
           sed -i '/<remote.*name="github"/d' .repo/local_manifests/*.xml
           sed -i '/<remove-project/d' .repo/local_manifests/*.xml
-          sed -i 's/android-11.0.0_r48-phh/android-11.0.0_r48/g' .repo/local_manifests/*.xml
+          sed -i "s|TrebleDroid/|phhusson/|g" .repo/local_manifests/*.xml
+          SEPOL_BRANCH=$(git ls-remote --heads "$GH/phhusson/platform_system_sepolicy.git" | awk -F'/' '{print $NF}' | grep 'android-11' | tail -n 1)
+          echo "Branch encontrado: $SEPOL_BRANCH"
+          sed -i "s/android-11.0.0_r48-phh/$SEPOL_BRANCH/g" .repo/local_manifests/*.xml
           python3 -c 'import glob, xml.etree.ElementTree as ET
           paths = {p.get("path") for f in glob.glob(".repo/local_manifests/*.xml") for p in ET.parse(f).getroot().findall("project") if p.get("path")}
           names = set()
@@ -61,7 +64,7 @@ jobs:
           with open(".repo/local_manifests/00-remove.xml", "w") as out:
               out.write("<manifest>\n" + "\n".join(f"  <remove-project name=\"{n}\" />" for n in sorted(names)) + "\n</manifest>\n")'
           repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
-          git clone "$GH/TrebleDroid/device_phh_treble.git" -b android-11.0 device/phh/treble
+          git clone "$GH/phhusson/device_phh_treble.git" -b android-11.0 device/phh/treble
           cd device/phh/treble && bash generate.sh lineage && cd /mnt/android
           rm -rf /mnt/android/.repo ~/repo_cache
           df -h
@@ -85,6 +88,7 @@ jobs:
           name: LineageOS-18.1-Android11-GSI
           path: /mnt/android/out/target/product/tdgsi_arm64_ab/system.img.xz
           if-no-files-found: error
+
 
 
 
